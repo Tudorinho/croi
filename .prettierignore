@@ -1,0 +1,6 @@
+out
+.next
+test-results
+package-lock.json
+src/data/photos.json
+next-env.d.ts

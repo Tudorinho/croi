@@ -43,21 +43,15 @@ jobs:
           name: playwright-traces
           path: test-results
 
-  deploy:
-    name: Deploy to GitHub Pages
+  package:
+    name: Build for GitHub Pages
     needs: [check, browser]
     # Pages needs a public repository on the free plan.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
+      pages: read
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -74,5 +68,20 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: out
+
+  # A job of its own, so the uploaded files are listed by the time it looks for them.
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
